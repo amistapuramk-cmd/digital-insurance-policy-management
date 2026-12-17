@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>Digital Insurance Policy Management</h1>
+<p>Compare plans, buy a policy and track your claims in one place.</p>
+<table>
+<tr><th>Policy</th><th>Type</th><th>Premium / year</th><th>Coverage</th><th>Term</th><th></th></tr>
+{% for p in policies %}
+<tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td>₹{{ '{:,.0f}'.format(p.premium) }}</td>
+<td>₹{{ '{:,.0f}'.format(p.coverage) }}</td><td>{{ p.years }} yr</td>
+<td>{% if session.role == 'customer' %}<form method="post" action="{{ url_for('buy', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Buy</button></form>
+{% elif not session.uid %}<a href="{{ url_for('login') }}">Log in to buy</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No policies available yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

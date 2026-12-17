@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Insurance Policy Management</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('index') }}"><strong>PolicyDesk</strong></a>
+  <span>
+  {% if session.uid %}
+    <a href="{{ url_for('admin' if session.role == 'admin' else 'dashboard') }}">{{ session.name }}</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Log in</a> <a href="{{ url_for('register') }}">Register</a>
+  {% endif %}
+  </span>
+</nav>
+<main>
+  {% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

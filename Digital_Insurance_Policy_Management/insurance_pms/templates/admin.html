@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block content %}
+<h1>Admin panel</h1>
+<h2>Add a policy</h2>
+<form method="post" action="{{ url_for('add_policy') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input name="name" placeholder="Name" required><input name="type" placeholder="Type" required>
+<input type="number" name="premium" min="1" placeholder="Premium" required>
+<input type="number" name="coverage" min="1" placeholder="Coverage" required>
+<input type="number" name="years" min="1" max="50" placeholder="Years" required><button>Add policy</button>
+</form>
+<h2>Policies</h2>
+<table>
+{% for p in policies %}<tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td>{{ 'Active' if p.active else 'Disabled' }}</td>
+<td><form method="post" action="{{ url_for('toggle', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>{{ 'Disable' if p.active else 'Enable' }}</button></form></td></tr>{% endfor %}
+</table>
+<h2>Claims</h2>
+<table>
+<tr><th>Customer</th><th>Policy</th><th>Amount</th><th>Reason</th><th>Status</th></tr>
+{% for c in claims %}<tr><td>{{ c.customer }}</td><td>{{ c.name }}</td><td>₹{{ '{:,.0f}'.format(c.amount) }}</td><td>{{ c.reason }}</td>
+<td>{% if c.status == 'Pending' %}{% for s, label in [('Approved','Approve'),('Rejected','Reject')] %}
+<form method="post" action="{{ url_for('decide', cid=c.id, status=s) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>{{ label }}</button></form>
+{% endfor %}{% else %}{{ c.status }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No claims yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

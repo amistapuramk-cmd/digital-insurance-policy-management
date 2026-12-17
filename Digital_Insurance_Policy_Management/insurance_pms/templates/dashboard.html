@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>My policies</h1>
+<table>
+<tr><th>Policy</th><th>Coverage</th><th>Valid</th><th>File a claim</th></tr>
+{% for m in mine %}
+<tr><td>{{ m.name }} ({{ m.type }})</td><td>₹{{ '{:,.0f}'.format(m.coverage) }}</td>
+<td>{{ m.start_date }} to {{ m.end_date }}</td>
+<td>{% if m.end_date >= today %}<form method="post" action="{{ url_for('claim', purchase_id=m.id) }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input type="number" name="amount" min="1" step="0.01" placeholder="Amount" required>
+<input name="reason" placeholder="Reason" required><button>Submit claim</button></form>{% else %}Expired{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No policies yet. <a href="{{ url_for('index') }}">Browse plans</a></td></tr>{% endfor %}
+</table>
+<h2>My claims</h2>
+<table>
+<tr><th>Policy</th><th>Amount</th><th>Reason</th><th>Filed</th><th>Status</th></tr>
+{% for c in claims %}<tr><td>{{ c.name }}</td><td>₹{{ '{:,.0f}'.format(c.amount) }}</td><td>{{ c.reason }}</td><td>{{ c.filed_on }}</td><td>{{ c.status }}</td></tr>
+{% else %}<tr><td colspan="5">No claims filed.</td></tr>{% endfor %}
+</table>
+{% endblock %}
